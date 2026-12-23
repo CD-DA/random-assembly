@@ -186,3 +186,40 @@ string_to_int64_t:
     mov dword [r8], -2
 
     ret
+
+; strncpy
+;   rcx : memory address of buffer to copy to
+;   rdx : memory address of buffer to copy from
+;   r8  : amount of bytes to copy from
+;
+;   rax : memory address of buffer copied to
+global strncpy
+strncpy:
+    mov rax, rcx
+
+    test r8, r8
+    jz .exit
+
+.loop:
+    mov r9b, [rdx]
+    mov [rcx], r9b
+
+    inc rdx
+    inc rcx
+
+    dec r8
+    jz .exit
+
+    test r9b, r9b
+    jnz .loop
+
+.null_pad:
+    mov byte [rcx], 0
+
+    inc rcx
+    dec r8
+
+    jnz .null_pad
+
+.exit:
+    ret

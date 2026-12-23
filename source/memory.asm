@@ -39,7 +39,7 @@ calloc:
 
     call GetProcessHeap
 
-    SET_ZERO_ALLOC equ 0
+    SET_ZERO_ALLOC equ 8
     mov rcx, rax
     mov edx, SET_ZERO_ALLOC
     mov r8, rbx
