@@ -2,7 +2,9 @@
 default rel
 
 ; Memory
+extern malloc
 extern calloc
+extern memory_free
 
 ; String
 extern string_to_int64_t
@@ -68,9 +70,9 @@ hashmap_init:
 
     ret
 
-.exit_error_cleanup
+.exit_error_cleanup:
     mov rcx, rbx
-    call free
+    call memory_free
 
     xor rax, rax
 
@@ -128,7 +130,7 @@ hashmap_insert:
     mov r10, r11
     jmp .loop
 
-.no_key
+.no_key:
 
     mov [rsp + 48], r10
 
@@ -152,14 +154,14 @@ hashmap_insert:
     mov rax, 1
     jmp .exit
 
-.found_key
+.found_key:
     mov rax, [rsp + 64]
     mov [r11 + 16], rax
 
     xor rax, rax
     jmp .exit
 
-.exit_entry_create_fail
+.exit_entry_create_fail:
     mov rax, -2
 
 .exit:
@@ -214,12 +216,12 @@ hashmap_get:
     test r10, r10
     jnz .loop
 
-.no_key
+.no_key:
     mov rax, [rsp + 64]
 
     jmp .exit
 
-.found_key
+.found_key:
     mov rax, [r11 + 16]
 
 .exit:
@@ -313,12 +315,14 @@ SplitMix64:
     mov rdx, rcx
     shr rcx, 30
     xor rcx, rdx
-    imul rcx, rcx, 0xBF58476D1CE4E5B9
+    mov rax, 0xBF58476D1CE4E5B9
+    imul rcx, rax
 
     mov rdx, rcx
     shr rcx, 27
     xor rcx, rdx
-    imul rcx, rcx, 0x94D049BB133111EB
+    mov rax, 0x94D049BB133111EB
+    imul rcx, rax
 
     mov rax, rcx
     shr rcx, 31
